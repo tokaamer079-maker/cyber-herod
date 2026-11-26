@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغامرة التكنولوجيا - الوحدة الأولى</title>
+    
+    <!-- تحميل خط Tajawal العربي الواضح والبسيط -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- تحميل مكتبة Tailwind CSS للتنسيق المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FDFBF7',
+                        softBlue: '#E0F2FE',
+                        deepBlue: '#0369A1',
+                        softGreen: '#DCFCE7',
+                        deepGreen: '#15803D',
+                        softYellow: '#FEF9C3',
+                        warmYellow: '#F59E0B',
+                        softPurple: '#F3E8FF',
+                        deepPurple: '#7E22CE',
+                        softOrange: '#FFEDD5',
+                        deepOrange: '#C2410C',
+                        softPink: '#FCE7F3',
+                        deepPink: '#BE185D',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* تنسيقات إضافية لضمان راحة العين وسهولة اللمس لذوي الإعاقة الذهنية */
+        body {
+            background-color: #FDFBF7;
+            color: #1E293B;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* تأثير الضغط اللطيف على الأزرار الكبيرة */
+        .btn-accessible {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12);
+        }
+        .btn-accessible:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        /* حركة نبض هادئة لزر الاستماع */
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .animate-soft-pulse {
+            animation: softPulse 2.5s infinite ease-in-out;
+        }
+
+        /* حركة احتفال بالنجوم */
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* تنسيق خاص للطباعة عند استخراج الشهادة */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-area, #certificate-area * {
+                visibility: visible;
+            }
+            #certificate-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: 8px solid #F59E0B !important;
+                background: #FFFBEB !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 antialiased">
+
+    <!-- الشريط العلوي الثابت البسيط -->
+    <header class="bg-white border-b-4 border-sky-200 px-4 py-3 sticky top-0 z-40 shadow-sm no-print">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- زر العودة للرئيسية -->
+            <button id="home-btn" onclick="goHome()" class="btn-accessible flex items-center gap-3 bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-xl px-5 py-3 rounded-2xl border-2 border-sky-300">
+                <span class="text-3xl">🏠</span>
+                <span>الرئيسية</span>
+            </button>
+
+            <!-- عنوان الوحدة الحالي -->
+            <div class="text-center hidden sm:block">
+                <h1 class="text-xl md:text-2xl font-black text-sky-900">الوحدة الأولى: دور تكنولوجيا المعلومات</h1>
+            </div>
+
+            <!-- عداد النجوم المكتسبة + زر الشهادة -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 bg-amber-100 border-2 border-amber-300 px-4 py-2 rounded-2xl">
+                    <span class="text-3xl">⭐</span>
+                    <span id="stars-count" class="text-2xl font-black text-amber-800">0 / 6</span>
+                </div>
+                <button onclick="openCertificate()" class="btn-accessible flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold text-lg px-4 py-3 rounded-2xl border-2 border-amber-500" title="عرض شهادة البطل">
+                    <span class="text-2xl">🏆</span>
+                    <span class="hidden md:inline">شهادتي</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي المتغير (شاشة واحدة = فكرة واحدة) -->
+    <main id="app-container" class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 md:py-10 flex flex-col justify-center">
+        <!-- يتم حقن الشاشات هنا بواسطة JavaScript -->
+    </main>
+
+    <!-- شريط سفلي بسيط للمساعدة الصوتية -->
+    <footer class="bg-white border-t-2 border-slate-200 py-3 px-4 text-center text-slate-600 text-lg font-bold no-print">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2">
+            <span>💡 اضغط على زر</span>
+            <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-900 px-3 py-1 rounded-xl border border-emerald-300">
+                <span>🔊 استمع</span>
+            </span>
+            <span>في أي شاشة لسماع الشرح بصوت واضح!</span>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- منطق التطبيق والبيانات التعليمية الكاملة للدروس الستة -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * 1. نظام المؤثرات الصوتية والتشجيع (Web Audio API + Web Speech API)
+         * لا يعتمد على أي ملفات صوتية خارجية لضمان العمل الفوري والمستقر
+         */
+        const SoundSystem = {
+            audioCtx: null,
+
+            initAudio() {
+                if (!this.audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.audioCtx = new AudioContext();
+                    }
+                }
+                if (this.audioCtx && this.audioCtx.state === 'suspended') {
+                    this.audioCtx.resume();
+                }
+            },
+
+            // صوت نقرة لطيفة للأزرار
+            playClick() {
+                try {
+                    this.initAudio();
+                    if (!this.audioCtx) return;
+                    const osc = this.audioCtx.createOscillator();
+                    const gain = this.audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, this.audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(680, this.audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.15, this.audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.audioCtx.currentTime + 0.08);
+                    osc.connect(gain);
+                    gain.connect(this.audioCtx.destination);
+                    osc.start();
+                    osc.stop(this.audioCtx.currentTime + 0.08);
+                } catch (e) { /* تجاهل أخطاء الصوت إن وجدت */ }
+            },
+
+            // نغمة تشجيع مبهجة للإجابة الصحيحة
+            playSuccess() {
+                try {
+                    this.initAudio();
+                    if (!this.audioCtx) return;
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    notes.forEach((freq, idx) => {
+                        const osc = this.audioCtx.createOscillator();
+                        const gain = this.audioCtx.createGain();
+                        osc.type = 'triangle';
+                        const startTime = this.audioCtx.currentTime + idx * 0.1;
+                        osc.frequency.setValueAtTime(freq, startTime);
+                        gain.gain.setValueAtTime(0.2, startTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.25);
+                        osc.connect(gain);
+                        gain.connect(this.audioCtx.destination);
+                        osc.start(startTime);
+                        osc.stop(startTime + 0.25);
+                    });
+                } catch (e) {}
+            },
+
+            // نغمة هادئة وغير مزعجة للتوجيه اللطيف عند الخطأ
+            playGentleHint() {
+                try {
+                    this.initAudio();
+                    if (!this.audioCtx) return;
+                    const osc = this.audioCtx.createOscillator();
+                    const gain = this.audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(340, this.audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(290, this.audioCtx.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.15, this.audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.audioCtx.currentTime + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.audioCtx.destination);
+                    osc.start();
+                    osc.stop(this.audioCtx.currentTime + 0.25);
+                } catch (e) {}
+            },
+
+            // قراءة النص العربي بصوت واضح وإيقاع هادئ مناسب للطلاب
+            speak(text) {
+                try {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.cancel();
+                        // تنظيف الرموز البرمجية أو الإيموجي لنطق سليم
+                        const cleanText = text
+                            .replace(/<[^>]*>/g, ' ')
+                            .replace(/[\u{1F300}-\u{1F9FF}]/gu, '')
+                            .replace(/CTRL\+/gi, 'كنترول مع ')
+                            .replace(/HTML/gi, 'إتش تي إم إل')
+                            .replace(/VR/gi, 'في آر')
+                            .replace(/AR/gi, 'إيه آر')
+                            .replace(/AI/gi, 'إيه آي')
+                            .replace(/ISP/gi, 'آي إس بي')
+                            .replace(/LAN/gi, 'لان')
+                            .replace(/EKB/gi, 'بنك المعرفة المصري')
+                            .replace(/macOS/gi, 'ماك أو إس')
+                            .replace(/iOS/gi, 'آي أو إس');
+
+                        const utterance = new SpeechSynthesisUtterance(cleanText);
+                        utterance.lang = 'ar-EG';
+                        utterance.rate = 0.85; // سرعة أبطأ قليلاً لزيادة الاستيعاب
+                        utterance.pitch = 1.05;
+                        window.speechSynthesis.speak(utterance);
+                    }
+                } catch (e) {
+                    console.log('Speech synthesis not supported');
+                }
+            },
+
+            stopSpeech() {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            }
+        };
+
+        /**
+         * 2. قاعدة بيانات دروس الوحدة الأولى الستة (مبسطة ومقسمة وفق منهج الصف السادس الابتدائي)
+         * كل درس يحتوي على:
+         * - التمهيد البصري المحسوس (intro)
+         * - بطاقات الشرح المجزأة خطوة بخطوة (cards: شاشة واحدة = فكرة واحدة)
+         * - تدريبات تفاعلية مستمدة من الكتاب بدون مؤقت زمني (quiz)
+         */
+        const LESSONS_DATA = [
+            {
+                id: 1,
+                title: "الدرس الأول: شبكات الكمبيوتر",
+                shortTitle: "شبكات الكمبيوتر",
+                icon: "🌐",
+                colorBg: "bg-sky-100",
+                colorBorder: "border-sky-400",
+                colorText: "text-sky-900",
+                btnBg: "bg-sky-600 hover:bg-sky-700",
+                intro: {
+                    icon: "🖥️🔗💻",
+                    headline: "ما هي شبكة الكمبيوتر؟",
+                    text: "تخيل أنك تريد إرسال صورة أو لعبة لصديقك فوراً! شبكة الكمبيوتر هي مجموعة أجهزة متصلة ببعضها لنتواصل ونتشارك المعلومات بسرعة.",
+                    note: "يوجد نوعان من الشبكات: شبكات سلكية (بأسلاك)، وشبكات لاسلكية (بدون أسلاك مثل الواي فاي)."
+                },
+                cards: [
+                    {
+                        stepTitle: "مكونات الشبكة (1): المودم Modem",
+                        icon: "📟",
+                        text: "المودم هو الجهاز الذي يوصل الإنترنت لمنزلك، ويحول الإشارة القادمة من شركة الإنترنت (مزود الخدمة ISP) إلى إشارة رقمية يفهمها جهازك."
+                    },
+                    {
+                        stepTitle: "مكونات الشبكة (2): الراوتر Router",
+                        icon: "📡",
+                        text: "الراوتر هو الجهاز الذي يوزع الإنترنت في كل مكان بالمنزل، سواء بالأسلاك أو لاسلكياً عبر الواي فاي (Wi-Fi)."
+                    },
+                    {
+                        stepTitle: "مكونات الشبكة (3): المحولات Switches",
+                        icon: "🔀",
+                        text: "المحولات (Switches) ترسل البيانات إلى جهاز محدد ومعين داخل الشبكة، وهذا يجعل التواصل أسهل وأسرع."
+                    },
+                    {
+                        stepTitle: "مكونات الشبكة (4): الأسلاك والمنافذ والشبكة المحلية",
+                        icon: "🔌",
+                        text: "بعض الأجهزة تتصل بالإنترنت بأسلاك تدخل في فتحات تسمى (منافذ Port). وعندما نربط أجهزة معمل المدرسة بكابل واحد تسمى شبكة محلية (LAN)."
+                    },
+                    {
+                        stepTitle: "كيف يعمل الإنترنت عندما تشاهد فيديو؟",
+                        icon: "▶️📱",
+                        text: "1. جهازك يطلب الفيديو من الراوتر.\n2. الراوتر يرسله للمودم ثم لشركة الإنترنت (ISP).\n3. يعود الفيديو من الشركة إلى المودم ثم الراوتر ليظهر على شاشتك!"
+                    },
+                    {
+                        stepTitle: "الذكاء الاصطناعي في الشبكات",
+                        icon: "🤖",
+                        text: "الذكاء الاصطناعي (AI) تطبيقات ذكية تؤدي مهاماً صعبة، مثل: تقليد الأصوات، كتابة المقالات، وتوقع الأعطال التي قد تحدث في الشبكات."
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "يتم توصيل أنواع الشبكات اللاسلكية بواسطة ............",
+                        options: [
+                            { text: "الواي فاي (Wi-Fi)", icon: "📶", correct: true },
+                            { text: "المنافذ (Port)", icon: "🔌", correct: false },
+                            { text: "الأسلاك الطويلة", icon: "〰️", correct: false }
+                        ],
+                        hint: "تذكر: الشبكة اللاسلكية تعمل بدون أسلاك في المنزل!"
+                    },
+                    {
+                        question: "يُستخدم ............ لتحويل الإشارة القادمة من مزود الخدمة (ISP) إلى إشارة رقمية.",
+                        options: [
+                            { text: "المودم (Modem)", icon: "📟", correct: true },
+                            { text: "الشاشة", icon: "🖥️", correct: false },
+                            { text: "الفأرة", icon: "🖱️", correct: false }
+                        ],
+                        hint: "هو الجهاز الأول الذي يستقبل الإنترنت من الشركة."
+                    },
+                    {
+                        question: "يُعرف مزود خدمة الإنترنت (الشركة التي تعطينا الإنترنت) بالاختصار ............",
+                        options: [
+                            { text: "ISP", icon: "🏢", correct: true },
+                            { text: "USB", icon: "💾", correct: false },
+                            { text: "GPS", icon: "🗺️", correct: false }
+                        ],
+                        hint: "تبدأ بحرف I وتعني Internet Service Provider."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "الدرس الثاني: التكنولوجيا المستقبلية",
+                shortTitle: "التكنولوجيا المستقبلية",
+                icon: "🥽",
+                colorBg: "bg-purple-100",
+                colorBorder: "border-purple-400",
+                colorText: "text-purple-900",
+                btnBg: "bg-purple-600 hover:bg-purple-700",
+                intro: {
+                    icon: "🚀✨",
+                    headline: "تكنولوجيا المستقبل المذهلة!",
+                    text: "التكنولوجيا الحديثة تجعل حياتنا أسهل وأكثر متعة، وتأخذنا في رحلات خيالية وتساعد ذوي الاحتياجات الخاصة في حياتهم اليومية.",
+                    note: "سنتعرف اليوم على 3 تقنيات رائعة: الواقع الافتراضي، الواقع المعزز، والذكاء الاصطناعي."
+                },
+                cards: [
+                    {
+                        stepTitle: "1. الواقع الافتراضي (VR)",
+                        icon: "🥽",
+                        text: "هو عالم خيالي ثلاثي الأبعاد تدخل إليه عندما ترتدي نظارة خاصة (نظارة VR). تشعر وكأنك تزور متحفاً بعيداً أو تمشي في غابة مليئة بالديناصورات!"
+                    },
+                    {
+                        stepTitle: "2. الواقع المعزز (AR)",
+                        icon: "📱🦖",
+                        text: "الواقع المعزز يجمع بين العالم الحقيقي والواقع الافتراضي. مثلاً: تنظر من كاميرا هاتفك إلى غرفتك، فترى ديناصوراً صغيراً يقف بجانب الكرسي!"
+                    },
+                    {
+                        stepTitle: "3. الذكاء الاصطناعي (AI)",
+                        icon: "🧠🤖",
+                        text: "هو جعل الآلات تفكر وتتعلم مثل الإنسان. مثل: فتح الهاتف بالتعرف على وجهك، أو توقع الهاتف للكلمة التي تكتبها، والروبوتات في المصانع."
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "يتم ارتداء نظارات خاصة للتعامل مع تقنية ............",
+                        options: [
+                            { text: "الواقع الافتراضي (VR)", icon: "🥽", correct: true },
+                            { text: "البلوتوث", icon: "🎧", correct: false },
+                            { text: "الراوتر", icon: "📡", correct: false }
+                        ],
+                        hint: "النظارة تغطي عينيك وتنقلك لعالم خيالي ثلاثي الأبعاد."
+                    },
+                    {
+                        question: "تجمع تكنولوجيا ............ بين العالم الحقيقي والواقع الافتراضي عبر شاشة الهاتف.",
+                        options: [
+                            { text: "الواقع المعزز (AR)", icon: "📱", correct: true },
+                            { text: "المودم", icon: "📟", correct: false },
+                            { text: "المحولات", icon: "🔀", correct: false }
+                        ],
+                        hint: "تضيف أشكالاً كرتونية إلى غرفتك الحقيقية."
+                    },
+                    {
+                        question: "تُستخدم تكنولوجيا ............ في فتح الهاتف بواسطة نظام التعرف على الوجه.",
+                        options: [
+                            { text: "الذكاء الاصطناعي (AI)", icon: "🤖", correct: true },
+                            { text: "الواقع الافتراضي", icon: "🥽", correct: false },
+                            { text: "الشبكة السلكية", icon: "🔌", correct: false }
+                        ],
+                        hint: "الآلة تتعلم شكل وجهك وتتعرف عليك بذكاء."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "الدرس الثالث: التكنولوجيا لذوي الاحتياجات الخاصة",
+                shortTitle: "التكنولوجيا المساعدة",
+                icon: "🦾",
+                colorBg: "bg-emerald-100",
+                colorBorder: "border-emerald-400",
+                colorText: "text-emerald-900",
+                btnBg: "bg-emerald-600 hover:bg-emerald-700",
+                intro: {
+                    icon: "🤝❤️",
+                    headline: "تكنولوجيا مصممة للجميع!",
+                    text: "عندما نصمم أي جهاز تكنولوجي، يجب أن نفكر كيف سيستخدمه الجميع بسهولة؛ لنساعد ذوي الاحتياجات الخاصة على الاستقلالية والاعتماد على أنفسهم.",
+                    note: "طريقة استخدام الشخص للجهاز وشعوره تجاهه تسمى (تجربة المستخدم)."
+                },
+                cards: [
+                    {
+                        stepTitle: "تجربة المستخدم (User Experience)",
+                        icon: "😊📱",
+                        text: "تعني وصف كيف يستخدم الشخص الجهاز التكنولوجي ويتفاعل معه، وهل يشعر بالراحة والسهولة عند استخدامه أم لا."
+                    },
+                    {
+                        stepTitle: "مثال (1): تكبير الخط والأوامر الصوتية",
+                        icon: "🔍🗣️",
+                        text: "تحتوي الهواتف الذكية على ميزة تكبير الخط لمساعدة ضعاف البصر، وميزة الأوامر الصوتية لمساعدة من يجدون صعوبة في استخدام أيديهم."
+                    },
+                    {
+                        stepTitle: "مثال (2): لوحة مفاتيح برايل (Braille)",
+                        icon: "⌨️⠃",
+                        text: "أجهزة الكمبيوتر التي تحتوي على لوحة مفاتيح (برايل) البارزة تساعد المكفوفين على القراءة والكتابة بكل سهولة واستقلالية."
+                    },
+                    {
+                        stepTitle: "كيف نُقيّم الأجهزة الذكية؟ (مثل الروبوت المنزلي)",
+                        icon: "🤖🧹",
+                        text: "عند تقييم أي جهاز ننظر لإيجابياته وسلبياته:\n• إيجابياته: ينظف الأرض تلقائياً ويوفر الوقت لكبار السن.\n• سلبياته: قد يكون غالي الثمن أو لا يصل للزوايا الضيقة."
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "تساعد لوحة المفاتيح «برايل» (Braille) ............ على القراءة والكتابة.",
+                        options: [
+                            { text: "المكفوفين", icon: "🦯", correct: true },
+                            { text: "الرياضيين فقط", icon: "⚽", correct: false },
+                            { text: "الرسامين فقط", icon: "🎨", correct: false }
+                        ],
+                        hint: "تحتوي على حروف بارزة تُقرأ باللمس."
+                    },
+                    {
+                        question: "لماذا يُعتبر تكبير الخط في شاشة الهاتف ميزة مهمة؟",
+                        options: [
+                            { text: "يساعد ضعاف البصر على القراءة", icon: "🔍", correct: true },
+                            { text: "يغير لون الهاتف", icon: "🎨", correct: false },
+                            { text: "يسرع شحن البطارية", icon: "🔋", correct: false }
+                        ],
+                        hint: "الكلمات الكبيرة تجعل القراءة أوضح وأسهل للعين."
+                    },
+                    {
+                        question: "أحد أهم أهداف تجربة المستخدم للتكنولوجيا المتطورة هو ............",
+                        options: [
+                            { text: "تحسين استقلالية الشخص", icon: "🌟", correct: true },
+                            { text: "صعوبة الاستخدام", icon: "❌", correct: false },
+                            { text: "زيادة الأسعار", icon: "💰", correct: false }
+                        ],
+                        hint: "تساعد الشخص على إنجاز مهامه بنفسه دون مساعدة."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "الدرس الرابع: أدوات البحث الرقمي",
+                shortTitle: "أدوات البحث الرقمي",
+                icon: "🔎",
+                colorBg: "bg-amber-100",
+                colorBorder: "border-amber-400",
+                colorText: "text-amber-900",
+                btnBg: "bg-amber-600 hover:bg-amber-700",
+                intro: {
+                    icon: "📚💻",
+                    headline: "كيف نبحث عن المعلومات بذكاء؟",
+                    text: "الأجهزة الرقمية تساعدنا في الدراسة (مثل حضور الدروس والبحث عن المعلومات)، وخارج الدراسة (مثل تنظيم الوقت والتسوق).",
+                    note: "هيا نتعرف على أفضل الأماكن للبحث، وأزرار سحرية تختصر وقتنا!"
+                },
+                cards: [
+                    {
+                        stepTitle: "ما هي قاعدة البيانات؟",
+                        icon: "🗄️📚",
+                        text: "قاعدة البيانات تشبه مكتبة كبيرة جداً ومنظمة، بداخلها معلومات كثيرة، وكل معلومة لها مكان محدد ليسهل الوصول إليها بسرعة."
+                    },
+                    {
+                        stepTitle: "أمثلة قواعد البيانات الموثوقة",
+                        icon: "🇪🇬🏛️",
+                        text: "• بنك المعرفة المصري (EKB): مكتبة رقمية كبيرة بها معلومات موثوقة للدراسة.\n• فهرس مكتبة الإسكندرية: يساعدك في العثور على الكتب الموجودة بالمكتبة."
+                    },
+                    {
+                        stepTitle: "محركات البحث (مثل Google)",
+                        icon: "🌍🔎",
+                        text: "البحث في جوجل يشبه البحث في كل العالم في نفس الوقت، لكنه قد يعطيك معلومات غير مؤكدة أحياناً، لذلك يجب أن نكون حذرين."
+                    },
+                    {
+                        stepTitle: "اختصارات لوحة المفاتيح السحرية!",
+                        icon: "⌨️✨",
+                        text: "بدلاً من الفأرة، استخدم لوحة المفاتيح لتوفير الوقت:\n• النسخ (Copy): اضغط Ctrl + C\n• القص (Cut): اضغط Ctrl + X\n• اللصق (Paste): اضغط Ctrl + V"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "يُعتبر ............ مثالاً لقاعدة بيانات عامة وموثوقة تفيدنا في الدراسة.",
+                        options: [
+                            { text: "بنك المعرفة المصري (EKB)", icon: "🇪🇬", correct: true },
+                            { text: "متجر الألعاب", icon: "🎮", correct: false },
+                            { text: "تطبيق الرسم", icon: "🎨", correct: false }
+                        ],
+                        hint: "مكتبة رقمية مصرية كبيرة مليئة بالمعلومات الدراسية."
+                    },
+                    {
+                        question: "لنسخ نص محدد بسرعة باستخدام لوحة المفاتيح نضغط على ............",
+                        options: [
+                            { text: "Ctrl + C", icon: "📋", correct: true },
+                            { text: "Ctrl + V", icon: "📌", correct: false },
+                            { text: "Ctrl + X", icon: "✂️", correct: false }
+                        ],
+                        hint: "كلمة Copy (نسخ) تبدأ بحرف C."
+                    },
+                    {
+                        question: "للصق النص الذي قمت بنسخه في مكان جديد نضغط على ............",
+                        options: [
+                            { text: "Ctrl + V", icon: "📌", correct: true },
+                            { text: "Ctrl + C", icon: "📋", correct: false },
+                            { text: "Ctrl + A", icon: "🔤", correct: false }
+                        ],
+                        hint: "نستخدمه بعد النسخ أو القص لوضع الكلام في المكان الجديد."
+                    }
+                ]
+            },
+            {
+                id: 5,
+                title: "الدرس الخامس: أنظمة تشغيل الأجهزة",
+                shortTitle: "أنظمة التشغيل",
+                icon: "⚙️",
+                colorBg: "bg-orange-100",
+                colorBorder: "border-orange-400",
+                colorText: "text-orange-900",
+                btnBg: "bg-orange-600 hover:bg-orange-700",
+                intro: {
+                    icon: "👨‍🍳💻",
+                    headline: "من هو مدير الكمبيوتر والهاتف؟",
+                    text: "تخيل مدير مطعم كبير ينظم عمل كل الموظفين! (نظام التشغيل) هو البرنامج الرئيسي الذي يدير كل شيء في الكمبيوتر أو الهاتف ويجعل أجزاءه تعمل في تناغم.",
+                    note: "بدون نظام التشغيل، لن تعمل الشاشة أو الألعاب أو أي برنامج!"
+                },
+                cards: [
+                    {
+                        stepTitle: "أنظمة تشغيل أجهزة الكمبيوتر",
+                        icon: "🖥️🍎",
+                        text: "1. نظام ويندوز (Windows): الأكثر استخداماً على أجهزة الكمبيوتر.\n2. نظام ماك (macOS): نظام شركة آبل لأجهزة ماك، ويتميز بتصميمه الأنيق."
+                    },
+                    {
+                        stepTitle: "أنظمة تشغيل الهواتف المحمولة",
+                        icon: "📱🤖",
+                        text: "1. نظام أندرويد (Android): الأكثر شيوعاً على معظم الهواتف.\n2. نظام (iOS): نظام هواتف آيفون وآيباد من شركة آبل، ويتميز بالأمان العالي."
+                    },
+                    {
+                        stepTitle: "الفرق بين مفتوح المصدر ومغلق المصدر",
+                        icon: "🔓🔒",
+                        text: "• مفتوح المصدر (Open Source): يمكن لأي شخص رؤية الكود البرمجي وتعديله، مثل: Android.\n• مغلق المصدر (Closed Source): لا يمكن تعديله إلا من الشركة المالكة له، مثل: Windows و iOS."
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "ما هو دور نظام التشغيل (Operating System) في الجهاز؟",
+                        options: [
+                            { text: "إدارة كل أجزاء الجهاز وبرامجه", icon: "⚙️", correct: true },
+                            { text: "تنظيف الشاشة من الأتربة", icon: "🧹", correct: false },
+                            { text: "شحن البطارية فقط", icon: "🔌", correct: false }
+                        ],
+                        hint: "هو المدير الرئيسي الذي يجعل كل أجزاء الجهاز تعمل معاً."
+                    },
+                    {
+                        question: "أي نظام من أنظمة الهواتف التالية يُعتبر (مغلق المصدر) وخاص بهواتف آيفون؟",
+                        options: [
+                            { text: "iOS", icon: "🍎", correct: true },
+                            { text: "Android", icon: "🤖", correct: false },
+                            { text: "Linux", icon: "🐧", correct: false }
+                        ],
+                        hint: "نظام تشغيل هواتف آيفون من شركة آبل."
+                    },
+                    {
+                        question: "يُستخدم نظام التشغيل (macOS) على أجهزة ............",
+                        options: [
+                            { text: "الكمبيوتر المحمولة من آبل (Mac)", icon: "💻", correct: true },
+                            { text: "هواتف الأندرويد", icon: "📱", correct: false },
+                            { text: "لوحة المفاتيح", icon: "⌨️", correct: false }
+                        ],
+                        hint: "اسمه يبدأ بكلمة mac."
+                    }
+                ]
+            },
+            {
+                id: 6,
+                title: "الدرس السادس: أنا مصمم مواقع إنترنت",
+                shortTitle: "تصميم المواقع HTML",
+                icon: "🎨",
+                colorBg: "bg-pink-100",
+                colorBorder: "border-pink-400",
+                colorText: "text-pink-900",
+                btnBg: "bg-pink-600 hover:bg-pink-700",
+                intro: {
+                    icon: "🌐👨‍💻",
+                    headline: "أهلاً بك يا مصمم المواقع!",
+                    text: "هل تساءلت كيف تُبنى صفحات الإنترنت التي تراها؟ نستخدم لغة بسيطة وجميلة تُسمى (HTML) لتنظيم النصوص والصور في الصفحة.",
+                    note: "تتكون لغة HTML من (وسوم Tags) تُكتب بين علامتي < >."
+                },
+                cards: [
+                    {
+                        stepTitle: "هيكل صفحة الويب الأساسي",
+                        icon: "🏗️",
+                        text: "• <html>: يحدد بداية ونهاية الصفحة.\n• <head>: يوضع بداخله عنوان الصفحة <title> في شريط المتصفح.\n• <body>: المكان الذي نضع فيه كل ما يراه المستخدم على الصفحة."
+                    },
+                    {
+                        stepTitle: "وسوم العناوين: <h1> و <h6>",
+                        icon: "🔠",
+                        text: "• <h1> يكتب بينهما أكبر عنوان رئيسي في الصفحة.\n• <h2> للعنوان الفرعي.\n• <h6> يكتب بينهما أصغر عنوان في الصفحة.",
+                        livePreview: `<div class="bg-white p-3 rounded-xl border-2 border-pink-300 text-right"><div class="text-2xl font-black text-pink-700">&lt;h1&gt; عنوان كبير جداً &lt;/h1&gt;</div><div class="text-sm font-bold text-slate-500 mt-1">&lt;h6&gt; عنوان صغير &lt;/h6&gt;</div></div>`
+                    },
+                    {
+                        stepTitle: "وسوم النصوص والصور: <p> و <img>",
+                        icon: "📝🖼️",
+                        text: "• <p>: لإنشاء فقرة نصية.\n• <strong>: لجعل الخط غامقاً وعريضاً.\n• <i>: لجعل الخط مائلاً.\n• <img>: لإضافة صورة جميلة للصفحة.",
+                        livePreview: `<div class="bg-white p-3 rounded-xl border-2 border-pink-300 text-right text-lg"><p>هذه فقرة عادية <strong>وهذه كلمة عريضة</strong> <i>وهذه مائلة</i> 🖼️</p></div>`
+                    },
+                    {
+                        stepTitle: "كيف نحفظ صفحة الويب ونفتحها؟",
+                        icon: "💾🌍",
+                        text: "نكتب الكود في برنامج المفكرة (Notepad)، ونحفظ الملف باسم ينتهي بـ (.html) مثل: first_page.html ثم نفتحه في المتصفح!"
+                    }
+                ],
+                quiz: [
+                    {
+                        question: "ما هو الوسم الذي يحتوي على كل المحتوى المرئي (النصوص والصور) في صفحة الويب؟",
+                        options: [
+                            { text: "<body>", icon: "📄", correct: true },
+                            { text: "<head>", icon: "🧠", correct: false },
+                            { text: "<title>", icon: "🏷️", correct: false }
+                        ],
+                        hint: "كلمة Body تعني جسم الصفحة الذي يظهر للمستخدم."
+                    },
+                    {
+                        question: "يُستخدم الوسم ............ لإنشاء أكبر عنوان رئيسي في صفحة الويب.",
+                        options: [
+                            { text: "<h1>", icon: "🔠", correct: true },
+                            { text: "<h6>", icon: "🔡", correct: false },
+                            { text: "<p>", icon: "📝", correct: false }
+                        ],
+                        hint: "رقم 1 هو الأول والأكبر دائماً!"
+                    },
+                    {
+                        question: "ما الامتداد الصحيح الذي يجب استخدامه عند حفظ ملف HTML؟",
+                        options: [
+                            { text: ".html", icon: "🌐", correct: true },
+                            { text: ".txt", icon: "📄", correct: false },
+                            { text: ".mp3", icon: "🎵", correct: false }
+                        ],
+                        hint: "يحمل نفس اسم اللغة التي نكتب بها الصفحة."
+                    }
+                ]
+            }
+        ];
+
+        /**
+         * 3. إدارة حالة التطبيق (State Management)
+         */
+        let appState = {
+            view: 'home', // 'home' | 'lesson' | 'certificate'
+            currentLessonIndex: 0,
+            // المراحل داخل الدرس:
+            // 'intro' -> التمهيد
+            // 'cards' -> بطاقات الشرح (cardIndex)
+            // 'quiz' -> التدريبات (questionIndex)
+            // 'complete' -> شاشة المكافأة والنجوم
+            lessonStage: 'intro',
+            cardIndex: 0,
+            questionIndex: 0,
+            feedbackState: null, // null | 'correct' | 'wrong'
+            selectedOptionIndex: null,
+            completedLessons: JSON.parse(localStorage.getItem('ict_g6_u1_completed') || '[]'),
+            studentName: localStorage.getItem('ict_g6_student_name') || ''
+        };
+
+        function saveProgress() {
+            localStorage.setItem('ict_g6_u1_completed', JSON.stringify(appState.completedLessons));
+            localStorage.setItem('ict_g6_student_name', appState.studentName);
+            updateHeaderStats();
+        }
+
+        function updateHeaderStats() {
+            const countEl = document.getElementById('stars-count');
+            if (countEl) {
+                countEl.textContent = `${appState.completedLessons.length} / 6`;
+            }
+        }
+
+        /**
+         * 4. دوال التنقل والتفاعل
+         */
+        function goHome() {
+            SoundSystem.playClick();
+            SoundSystem.stopSpeech();
+            appState.view = 'home';
+            render();
+        }
+
+        function startLesson(index) {
+            SoundSystem.playClick();
+            SoundSystem.stopSpeech();
+            appState.view = 'lesson';
+            appState.currentLessonIndex = index;
+            appState.lessonStage = 'intro';
+            appState.cardIndex = 0;
+            appState.questionIndex = 0;
+            appState.feedbackState = null;
+            appState.selectedOptionIndex = null;
+            render();
+        }
+
+        function goToCards() {
+            SoundSystem.playClick();
+            SoundSystem.stopSpeech();
+            appState.lessonStage = 'cards';
+            appState.cardIndex = 0;
+            render();
+        }
+
+        function nextCard() {
+            SoundSystem.playClick();
+            SoundSystem.stopSpeech();
+            const lesson = LESSONS_DATA[appState.currentLessonIndex];
+            if (appState.cardIndex < lesson.cards.length - 1) {
+                appState.cardIndex++;
+            } else {
+                appState.lessonStage = 'quiz';
+                appState.questionIndex = 0;
+                appState.feedbackState = null;
+                appState.selectedOptionIndex = null;
+            }
+            render();
+        }
+
+        function prevCard() {
+            SoundSystem.playClick();
+            SoundSystem.stopSpeech();
+            if (appState.cardIndex > 0) {
+                appState.cardIndex--;
+                render();
+            } else {
+                appState.lessonStage = 'intro';
+                render();
+            }
+        }
+
+        function checkAnswer(optionIdx) {
+            const lesson = LESSONS_DATA[appState.currentLessonIndex];
+            const currentQ = lesson.quiz[appState.questionIndex];
+            const chosen = currentQ.options[optionIdx];
+
+            appState.selectedOptionIndex = optionIdx;
+
+            if (chosen.correct) {
+                appState.feedbackState = 'correct';
+                SoundSystem.playSuccess();
+                SoundSystem.speak("أحسنت يا بطل! إجابة صحيحة وممتازة.");
+            } else {
+                appState.feedbackState = 'wrong';
+                SoundSystem.playGentleHint();
+                SoundSystem.speak("حاول مرة أخرى يا بطل. " + currentQ.hint);
+            }
+            render();
+        }
+
+        function nextQuestion() {
+            SoundSystem.playClick();
+            SoundSystem.stopSpeech();
+            const lesson = LESSONS_DATA[appState.currentLessonIndex];
+            appState.feedbackState = null;
+            appState.selectedOptionIndex = null;
+
+            if (appState.questionIndex < lesson.quiz.length - 1) {
+                appState.questionIndex++;
+                render();
+            } else {
+                // إتمام الدرس بنجاح!
+                if (!appState.completedLessons.includes(lesson.id)) {
+                    appState.completedLessons.push(lesson.id);
+                    saveProgress();
+                }
+                appState.lessonStage = 'complete';
+                SoundSystem.playSuccess();
+                SoundSystem.speak("مبروك! لقد أنهيت " + lesson.shortTitle + " وحصلت على نجمة جديدة!");
+                render();
+            }
+        }
+
+        function openCertificate() {
+            SoundSystem.playClick();
+            SoundSystem.stopSpeech();
+            appState.view = 'certificate';
+            render();
+        }
+
+        function updateStudentName(val) {
+            appState.studentName = val;
+            saveProgress();
+        }
+
+        /**
+         * 5. مكون زر الاستماع الصوتي الموحد والكبير
+         */
+        function renderListenButton(textToRead) {
+            // تهريب علامات التنصيص داخل النص
+            const safeText = textToRead.replace(/"/g, '&quot;').replace(/'/g, "\\'").replace(/\n/g, ' ');
+            return `
+                <button onclick="SoundSystem.speak('${safeText}')" 
+                    class="btn-accessible animate-soft-pulse inline-flex items-center justify-center gap-3 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xl md:text-2xl px-7 py-4 rounded-2xl border-b-4 border-emerald-700 shadow-md">
+                    <span class="text-3xl">🔊</span>
+                    <span>استمع للشرح</span>
+                </button>
+            `;
+        }
+
+        /**
+         * 6. دوال بناء الشاشات (Rendering Views)
+         */
+        function render() {
+            updateHeaderStats();
+            const container = document.getElementById('app-container');
+
+            if (appState.view === 'home') {
+                renderHome(container);
+            } else if (appState.view === 'lesson') {
+                renderLesson(container);
+            } else if (appState.view === 'certificate') {
+                renderCertificate(container);
+            }
+        }
+
+        // الشاشة الرئيسية: بطاقات الدروس الستة الكبيرة والواضحة
+        function renderHome(container) {
+            const welcomeSpeech = "أهلاً بك يا بطل في الوحدة الأولى: دور تكنولوجيا المعلومات في حياتنا. اختر الدرس الذي تريد أن تبدأ به.";
+            
+            let cardsHtml = LESSONS_DATA.map((lesson, idx) => {
+                const isDone = appState.completedLessons.includes(lesson.id);
+                return `
+                    <div onclick="startLesson(${idx})" 
+                        class="btn-accessible cursor-pointer ${lesson.colorBg} border-4 ${lesson.colorBorder} rounded-3xl p-6 flex flex-col items-center text-center justify-between relative transition-transform hover:-translate-y-1">
+                        
+                        <!-- شارة النجمة في حال إتمام الدرس -->
+                        ${isDone ? `
+                            <div class="absolute -top-4 -left-4 bg-amber-400 text-amber-950 font-black px-4 py-1.5 rounded-full border-2 border-amber-600 shadow flex items-center gap-1 text-lg">
+                                <span>⭐</span>
+                                <span>مكتمل</span>
+                            </div>
+                        ` : `
+                            <div class="absolute -top-3 -left-3 bg-white text-slate-600 font-bold px-3 py-1 rounded-full border-2 border-slate-300 text-base">
+                                الدرس ${lesson.id}
+                            </div>
+                        `}
+
+                        <div class="text-6xl md:text-7xl my-3">${lesson.icon}</div>
+                        <h3 class="text-2xl font-black ${lesson.colorText} mb-4 leading-snug">${lesson.shortTitle}</h3>
+                        
+                        <button class="w-full ${lesson.btnBg} text-white font-extrabold text-xl py-3 px-4 rounded-2xl shadow">
+                            ${isDone ? 'مراجعة الدرس 🔄' : 'ابدأ الدرس 🚀'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="space-y-8 animate-pop-in">
+                    <!-- صندوق الترحيب -->
+                    <div class="bg-white border-4 border-sky-200 rounded-3xl p-6 md:p-8 text-center shadow-sm space-y-4">
+                        <div class="text-5xl md:text-6xl">👋💻🌟</div>
+                        <h2 class="text-3xl md:text-4xl font-black text-sky-950 leading-tight">
+                            أهلاً بك في عالم التكنولوجيا الممتع!
+                        </h2>
+                        <p class="text-xl md:text-2xl font-bold text-slate-700 max-w-2xl mx-auto leading-relaxed">
+                            اختر محطة من المحطات الستة بالأسفل لنتعلم معاً ونجمع النجوم الذهبية.
+                        </p>
+                        <div class="pt-2">
+                            ${renderListenButton(welcomeSpeech)}
+                        </div>
+                    </div>
+
+                    <!-- شبكة الدروس الستة -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${cardsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        // شاشة الدرس بمراحله الأربع الثابتة
+        function renderLesson(container) {
+            const lesson = LESSONS_DATA[appState.currentLessonIndex];
+
+            // حساب نسبة التقدم داخل الدرس
+            const totalSteps = 1 + lesson.cards.length + lesson.quiz.length;
+            let currentStepNum = 1;
+            if (appState.lessonStage === 'cards') {
+                currentStepNum = 2 + appState.cardIndex;
+            } else if (appState.lessonStage === 'quiz') {
+                currentStepNum = 2 + lesson.cards.length + appState.questionIndex;
+            } else if (appState.lessonStage === 'complete') {
+                currentStepNum = totalSteps;
+            }
+            const progressPercent = Math.round((currentStepNum / totalSteps) * 100);
+
+            // شريط التقدم العلوي للدرس
+            const progressHeader = `
+                <div class="mb-6 bg-white p-4 rounded-3xl border-2 border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xl md:text-2xl font-black ${lesson.colorText}">${lesson.icon} ${lesson.title}</span>
+                        <span class="text-lg font-extrabold bg-slate-100 px-3 py-1 rounded-xl text-slate-700">
+                            خطوة ${currentStepNum} من ${totalSteps}
+                        </span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden">
+                        <div class="bg-emerald-500 h-full transition-all duration-300 rounded-full" style="width: ${progressPercent}%"></div>
+                    </div>
+                </div>
+            `;
+
+            // المرحلة 1: التمهيد البصري المحسوس
+            if (appState.lessonStage === 'intro') {
+                const fullText = `${lesson.intro.headline}. ${lesson.intro.text}. ${lesson.intro.note}`;
+                container.innerHTML = `
+                    ${progressHeader}
+                    <div class="${lesson.colorBg} border-4 ${lesson.colorBorder} rounded-3xl p-6 md:p-10 text-center space-y-6 shadow-md animate-pop-in">
+                        <span class="inline-block bg-white px-4 py-1.5 rounded-full text-lg font-extrabold ${lesson.colorText} border-2 ${lesson.colorBorder}">
+                            المرحلة 1: هيا نستكشف 💡
+                        </span>
+                        <div class="text-6xl md:text-7xl py-2">${lesson.intro.icon}</div>
+                        <h2 class="text-3xl md:text-4xl font-black ${lesson.colorText}">${lesson.intro.headline}</h2>
+                        <p class="text-2xl md:text-3xl font-bold text-slate-800 leading-relaxed max-w-2xl mx-auto bg-white/80 p-5 rounded-2xl">
+                            ${lesson.intro.text}
+                        </p>
+                        <p class="text-xl font-bold ${lesson.colorText} bg-white/60 p-4 rounded-2xl max-w-2xl mx-auto">
+                            ✨ ${lesson.intro.note}
+                        </p>
+                        
+                        <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+                            ${renderListenButton(fullText)}
+                            <button onclick="goToCards()" class="btn-accessible inline-flex items-center gap-3 ${lesson.btnBg} text-white font-black text-2xl px-8 py-4 rounded-2xl">
+                                <span>هيا نتعلم الخطوات</span>
+                                <span class="text-3xl">⬅️</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // المرحلة 2: الشرح المجزأ خطوة بخطوة (شاشة واحدة = فكرة واحدة)
+            if (appState.lessonStage === 'cards') {
+                const card = lesson.cards[appState.cardIndex];
+                const fullText = `${card.stepTitle}. ${card.text}`;
+                const isLastCard = appState.cardIndex === lesson.cards.length - 1;
+
+                container.innerHTML = `
+                    ${progressHeader}
+                    <div class="bg-white border-4 ${lesson.colorBorder} rounded-3xl p-6 md:p-10 text-center space-y-6 shadow-md animate-pop-in">
+                        <span class="inline-block ${lesson.colorBg} px-4 py-1.5 rounded-full text-lg font-extrabold ${lesson.colorText} border-2 ${lesson.colorBorder}">
+                            المرحلة 2: بطاقة التعلم (${appState.cardIndex + 1} من ${lesson.cards.length}) 📖
+                        </span>
+
+                        <div class="text-6xl md:text-7xl py-2">${card.icon}</div>
+                        <h2 class="text-2xl md:text-3xl font-black ${lesson.colorText}">${card.stepTitle}</h2>
+                        
+                        <div class="text-2xl md:text-3xl font-bold text-slate-800 leading-relaxed max-w-2xl mx-auto ${lesson.colorBg} p-6 rounded-2xl whitespace-pre-line">
+                            ${card.text}
+                        </div>
+
+                        ${card.livePreview ? `
+                            <div class="max-w-xl mx-auto">
+                                <div class="text-base font-extrabold text-slate-500 mb-1">👀 شكلها في صفحة الويب:</div>
+                                ${card.livePreview}
+                            </div>
+                        ` : ''}
+
+                        <div class="pt-2">
+                            ${renderListenButton(fullText)}
+                        </div>
+
+                        <!-- أزرار التنقل الكبيرة والمتباعدة -->
+                        <div class="flex flex-wrap items-center justify-between gap-4 pt-6 border-t-2 border-slate-100">
+                            <button onclick="prevCard()" class="btn-accessible flex items-center gap-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-xl px-6 py-4 rounded-2xl">
+                                <span class="text-2xl">➡️</span>
+                                <span>السابق</span>
+                            </button>
+
+                            <button onclick="nextCard()" class="btn-accessible flex items-center gap-3 ${lesson.btnBg} text-white font-black text-2xl px-8 py-4 rounded-2xl">
+                                <span>${isLastCard ? 'ابدأ التدريب الممتع 🎯' : 'التالي'}</span>
+                                <span class="text-2xl">⬅️</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // المرحلة 3: التدريبات التفاعلية (بدون مؤقت زمني + تعزيز فوري)
+            if (appState.lessonStage === 'quiz') {
+                const q = lesson.quiz[appState.questionIndex];
+                const optionsHtml = q.options.map((opt, idx) => {
+                    let btnStyle = "bg-slate-50 hover:bg-sky-50 border-slate-300 text-slate-800";
+                    let statusBadge = "";
+
+                    if (appState.selectedOptionIndex === idx) {
+                        if (appState.feedbackState === 'correct') {
+                            btnStyle = "bg-emerald-100 border-emerald-500 text-emerald-950 ring-4 ring-emerald-200";
+                            statusBadge = `<span class="text-3xl">✅</span>`;
+                        } else if (appState.feedbackState === 'wrong') {
+                            btnStyle = "bg-amber-100 border-amber-500 text-amber-950";
+                            statusBadge = `<span class="text-3xl">🤔</span>`;
+                        }
+                    }
+
+                    return `
+                        <button onclick="checkAnswer(${idx})" ${appState.feedbackState === 'correct' ? 'disabled' : ''}
+                            class="btn-accessible w-full p-5 rounded-2xl border-4 ${btnStyle} flex items-center justify-between gap-4 text-right font-extrabold text-xl md:text-2xl transition-all">
+                            <div class="flex items-center gap-4">
+                                <span class="text-4xl bg-white p-2 rounded-xl shadow-sm">${opt.icon}</span>
+                                <span>${opt.text}</span>
+                            </div>
+                            ${statusBadge}
+                        </button>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    ${progressHeader}
+                    <div class="bg-white border-4 border-amber-300 rounded-3xl p-6 md:p-10 space-y-6 shadow-md animate-pop-in">
+                        <div class="text-center space-y-3">
+                            <span class="inline-block bg-amber-100 px-4 py-1.5 rounded-full text-lg font-extrabold text-amber-900 border-2 border-amber-300">
+                                المرحلة 3: سؤال البطل (${appState.questionIndex + 1} من ${lesson.quiz.length}) 🎯
+                            </span>
+                            <h2 class="text-2xl md:text-3xl font-black text-slate-900 leading-relaxed pt-2">
+                                ${q.question}
+                            </h2>
+                            <div>
+                                ${renderListenButton(q.question)}
+                            </div>
+                        </div>
+
+                        <!-- خيارات الإجابة الكبيرة والمتباعدة -->
+                        <div class="space-y-4 max-w-2xl mx-auto pt-2">
+                            ${optionsHtml}
+                        </div>
+
+                        <!-- منطقة التغذية الراجعة الفورية -->
+                        ${appState.feedbackState === 'correct' ? `
+                            <div class="bg-emerald-100 border-4 border-emerald-400 rounded-2xl p-5 text-center space-y-4 animate-pop-in max-w-2xl mx-auto">
+                                <div class="text-5xl">🎉🌟👏</div>
+                                <p class="text-2xl font-black text-emerald-900">أحسنت يا بطل! إجابة صحيحة ورائعة!</p>
+                                <button onclick="nextQuestion()" class="btn-accessible bg-emerald-600 hover:bg-emerald-700 text-white font-black text-2xl px-8 py-4 rounded-2xl inline-flex items-center gap-3">
+                                    <span>${appState.questionIndex < lesson.quiz.length - 1 ? 'السؤال التالي' : 'استلم نجمتك الذهبية ⭐'}</span>
+                                    <span>⬅️</span>
+                                </button>
+                            </div>
+                        ` : ''}
+
+                        ${appState.feedbackState === 'wrong' ? `
+                            <div class="bg-amber-50 border-4 border-amber-300 rounded-2xl p-5 text-center space-y-2 animate-pop-in max-w-2xl mx-auto">
+                                <div class="text-4xl">💡😊</div>
+                                <p class="text-xl md:text-2xl font-black text-amber-900">حاول مرة أخرى يا بطل! أنت قريب جداً.</p>
+                                <p class="text-lg md:text-xl font-bold text-slate-700">تلميح: ${q.hint}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            // المرحلة 4: شاشة المكافأة والانتقال للدرس التالي
+            if (appState.lessonStage === 'complete') {
+                const hasNextLesson = appState.currentLessonIndex < LESSONS_DATA.length - 1;
+                container.innerHTML = `
+                    ${progressHeader}
+                    <div class="bg-gradient-to-b from-amber-50 to-white border-4 border-amber-400 rounded-3xl p-8 md:p-12 text-center space-y-6 shadow-lg animate-pop-in">
+                        <div class="text-7xl md:text-8xl">🏆⭐🎉</div>
+                        <h2 class="text-3xl md:text-4xl font-black text-amber-900">
+                            مبارك يا بطل التكنولوجيا!
+                        </h2>
+                        <p class="text-2xl font-bold text-slate-800 max-w-xl mx-auto leading-relaxed">
+                            لقد أنهيت <span class="text-sky-700 font-black">${lesson.shortTitle}</span> بنجاح وحصلت على نجمة جديدة!
+                        </p>
+
+                        <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+                            ${hasNextLesson ? `
+                                <button onclick="startLesson(${appState.currentLessonIndex + 1})" class="btn-accessible bg-emerald-600 hover:bg-emerald-700 text-white font-black text-2xl px-8 py-4 rounded-2xl flex items-center gap-3">
+                                    <span>الدرس التالي 🚀</span>
+                                    <span>⬅️</span>
+                                </button>
+                            ` : `
+                                <button onclick="openCertificate()" class="btn-accessible bg-amber-500 hover:bg-amber-600 text-amber-950 font-black text-2xl px-8 py-4 rounded-2xl flex items-center gap-3">
+                                    <span>اعرض شهادة التخرج 🏆</span>
+                                </button>
+                            `}
+
+                            <button onclick="startLesson(${appState.currentLessonIndex})" class="btn-accessible bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-xl px-6 py-4 rounded-2xl border-2 border-sky-300">
+                                🔄 إعادة الدرس
+                            </button>
+
+                            <button onclick="goHome()" class="btn-accessible bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xl px-6 py-4 rounded-2xl border-2 border-slate-300">
+                                🏠 القائمة الرئيسية
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // شاشة شهادة التقدير النهائية القابلة للطباعة
+        function renderCertificate(container) {
+            const stars = appState.completedLessons.length;
+            container.innerHTML = `
+                <div class="space-y-6 animate-pop-in">
+                    <!-- حقل إدخال اسم الطالب -->
+                    <div class="bg-white p-5 rounded-3xl border-2 border-sky-200 flex flex-col sm:flex-row items-center justify-center gap-4 no-print">
+                        <label for="student-name-input" class="text-xl font-black text-sky-950">✍️ اكتب اسمك هنا ليظهر في الشهادة:</label>
+                        <input id="student-name-input" type="text" value="${appState.studentName}" oninput="updateStudentName(this.value)"
+                            placeholder="اكتب اسمك الجميل..."
+                            class="text-xl font-bold px-4 py-3 rounded-2xl border-2 border-sky-400 focus:outline-none focus:ring-4 focus:ring-sky-200 text-center w-full sm:w-72">
+                    </div>
+
+                    <!-- بطاقة الشهادة -->
+                    <div id="certificate-area" class="bg-amber-50 border-8 border-amber-400 rounded-3xl p-8 md:p-12 text-center space-y-6 shadow-xl relative">
+                        <div class="text-6xl md:text-7xl">🏆🌟🎓</div>
+                        <h2 class="text-3xl md:text-5xl font-black text-amber-900">شهادة بطل التكنولوجيا</h2>
+                        <p class="text-xl md:text-2xl font-bold text-slate-700">تُمنح هذه الشهادة بكل فخر إلى الطالب المبدع:</p>
+                        
+                        <div class="text-3xl md:text-4xl font-black text-sky-800 bg-white py-4 px-8 rounded-2xl border-2 border-amber-300 inline-block min-w-[260px]">
+                            ${appState.studentName.trim() ? appState.studentName : 'بطل الصف السادس الابتدائي'}
+                        </div>
+
+                        <p class="text-xl md:text-2xl font-bold text-slate-800 max-w-2xl mx-auto leading-relaxed">
+                            لاجتيازه دروس الوحدة الأولى في مادة تكنولوجيا المعلومات والاتصالات وحصوله على 
+                            <span class="text-amber-700 font-black">${stars} من 6 نجوم ذهبية</span>!
+                        </p>
+
+                        <div class="flex justify-center gap-2 text-4xl pt-2">
+                            ${[1,2,3,4,5,6].map(n => `<span>${n <= stars ? '⭐' : '☆'}</span>`).join('')}
+                        </div>
+                    </div>
+
+                    <!-- أزرار الطباعة والعودة -->
+                    <div class="flex flex-wrap items-center justify-center gap-4 no-print">
+                        <button onclick="window.print()" class="btn-accessible bg-emerald-600 hover:bg-emerald-700 text-white font-black text-2xl px-8 py-4 rounded-2xl flex items-center gap-3">
+                            <span>🖨️ اطبع الشهادة</span>
+                        </button>
+                        <button onclick="goHome()" class="btn-accessible bg-sky-600 hover:bg-sky-700 text-white font-black text-2xl px-8 py-4 rounded-2xl flex items-center gap-3">
+                            <span>🏠 العودة للدروس</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // تشغيل التطبيق عند تحميل الصفحة
+        window.onload = function() {
+            render();
+        };
+    </script>
+</body>
+</html>
